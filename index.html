@@ -55,6 +55,9 @@
       <button id="btn-aerial" class="hud-btn hidden" title="Return to Aerial Flyover (M)">
         <span>Aerial</span>
       </button>
+      <button id="btn-credits" class="hud-btn" title="Credits, Asset Sources & Licenses">
+        <span>Credits</span>
+      </button>
       <button id="btn-destinations" class="hud-btn accent" title="Jump to Delhi Landmarks">
         <span>Explore NCR</span>
       </button>
@@ -72,6 +75,27 @@
       <div id="landmark-list" class="landmark-list"></div>
     </aside>
 
+    <!-- Complete Credits, Sources & Licenses modal -->
+    <div id="credits-modal" class="credits-modal hidden" role="dialog" aria-modal="true" aria-labelledby="credits-title">
+      <div class="credits-backdrop" id="credits-backdrop"></div>
+      <section class="credits-panel">
+        <header class="credits-header">
+          <div>
+            <div id="credits-title" class="credits-title">Credits, Asset Sources &amp; Licenses</div>
+            <div class="credits-sub">
+              Active CC0 PBR textures, HDRI lighting, libraries &amp; full 15-section reference catalog from <em>Bike Around NYC</em> (<a href="https://bikenyc.netlify.app/" target="_blank" rel="noopener noreferrer">bikenyc.netlify.app</a>)
+            </div>
+          </div>
+          <button id="btn-close-credits" class="drawer-close" aria-label="Close credits">×</button>
+        </header>
+        <div class="credits-controls">
+          <input id="credits-search" class="credits-search" type="search" placeholder="Search 268+ sources, authors, textures, sounds, fonts, or licenses…" aria-label="Search credits" />
+          <div id="credits-tabs" class="credits-tabs" role="tablist" aria-label="Credit categories"></div>
+        </div>
+        <div id="credits-body" class="credits-body"></div>
+      </section>
+    </div>
+
     <!-- Aerial flyover bottom call-to-action -->
     <div id="aerial-cta" class="aerial-cta">
       <div class="cta-prompt">Click any street to drop in · or start cycling right away</div>
@@ -79,6 +103,7 @@
         <button id="btn-start-cp" class="cta-primary">Ride Connaught Place</button>
         <button id="btn-start-ig" class="cta-secondary">Ride India Gate</button>
       </div>
+      <button id="btn-cta-credits" class="cta-credits-link">CC0 Textures · HDRI · Open Data &amp; Full Source Credits</button>
     </div>
 
     <!-- Bottom-left Speedometer + Minimap (shown while riding) -->

@@ -14,6 +14,7 @@ import { bloom } from "three/addons/tsl/display/BloomNode.js";
 import { smaa } from "three/addons/tsl/display/SMAANode.js";
 import { SkyMesh } from "three/addons/objects/SkyMesh.js";
 import { CSMShadowNode } from "three/addons/csm/CSMShadowNode.js";
+import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 
 export type TimeOfDay = "morning" | "golden" | "dusk" | "night";
 
@@ -61,62 +62,62 @@ const PRESETS: Record<TimeOfDay, LightingPreset> = {
   morning: {
     elevation: 38,
     azimuth: 118,
-    turbidity: 4.0,
-    rayleigh: 1.45,
-    mieCoefficient: 0.005,
+    turbidity: 3.6,
+    rayleigh: 1.5,
+    mieCoefficient: 0.0045,
     mieDirectionalG: 0.78,
-    fogColor: 0xd8e4ef,
-    fogDensity: 0.00038,
+    fogColor: 0xd4e4f2,
+    fogDensity: 0.00028,
     hemiSky: 0xdceeff,
-    hemiGround: 0x5c554a,
-    hemiIntensity: 0.45,
-    sunIntensity: 2.35,
-    sunColor: 0xfff5e4,
-    exposure: 0.56,
-    bloomStrength: 0.16,
-    cloudCoverage: 0.34,
-    cloudDensity: 0.38,
+    hemiGround: 0x6c6356,
+    hemiIntensity: 0.52,
+    sunIntensity: 2.45,
+    sunColor: 0xfff6e8,
+    exposure: 0.58,
+    bloomStrength: 0.14,
+    cloudCoverage: 0.36,
+    cloudDensity: 0.36,
     lampEmissive: 0.0,
   },
   golden: {
-    elevation: 22,
-    azimuth: 235,
-    turbidity: 5.2,
-    rayleigh: 1.65,
-    mieCoefficient: 0.0075,
-    mieDirectionalG: 0.82,
-    fogColor: 0xe6d6c3,
-    fogDensity: 0.00046,
-    hemiSky: 0xffe4c4,
-    hemiGround: 0x4f463a,
-    hemiIntensity: 0.42,
-    sunIntensity: 2.25,
-    sunColor: 0xffd5a0,
-    exposure: 0.56,
-    bloomStrength: 0.22,
-    cloudCoverage: 0.28,
+    elevation: 24,
+    azimuth: 232,
+    turbidity: 4.4,
+    rayleigh: 1.75,
+    mieCoefficient: 0.006,
+    mieDirectionalG: 0.8,
+    fogColor: 0xdce2e8,
+    fogDensity: 0.0003,
+    hemiSky: 0xffe8cc,
+    hemiGround: 0x665b4c,
+    hemiIntensity: 0.54,
+    sunIntensity: 2.4,
+    sunColor: 0xffd9a8,
+    exposure: 0.58,
+    bloomStrength: 0.2,
+    cloudCoverage: 0.32,
     cloudDensity: 0.34,
-    lampEmissive: 0.35,
+    lampEmissive: 0.25,
   },
   dusk: {
-    elevation: 5.0,
+    elevation: 5.5,
     azimuth: 262,
-    turbidity: 8.5,
-    rayleigh: 2.9,
-    mieCoefficient: 0.014,
-    mieDirectionalG: 0.88,
-    fogColor: 0xb98276,
-    fogDensity: 0.00062,
-    hemiSky: 0xffad85,
-    hemiGround: 0x35323d,
-    hemiIntensity: 0.46,
-    sunIntensity: 1.55,
-    sunColor: 0xff9d66,
-    exposure: 0.72,
-    bloomStrength: 0.38,
-    cloudCoverage: 0.4,
-    cloudDensity: 0.46,
-    lampEmissive: 2.4,
+    turbidity: 7.5,
+    rayleigh: 2.8,
+    mieCoefficient: 0.012,
+    mieDirectionalG: 0.86,
+    fogColor: 0xb6847e,
+    fogDensity: 0.00048,
+    hemiSky: 0xffb38f,
+    hemiGround: 0x3f3a47,
+    hemiIntensity: 0.62,
+    sunIntensity: 1.7,
+    sunColor: 0xffa46e,
+    exposure: 0.78,
+    bloomStrength: 0.36,
+    cloudCoverage: 0.38,
+    cloudDensity: 0.44,
+    lampEmissive: 2.6,
   },
   night: {
     elevation: -8,
@@ -125,18 +126,18 @@ const PRESETS: Record<TimeOfDay, LightingPreset> = {
     rayleigh: 0.25,
     mieCoefficient: 0.003,
     mieDirectionalG: 0.7,
-    fogColor: 0x101829,
-    fogDensity: 0.00072,
-    hemiSky: 0x3a527a,
-    hemiGround: 0x1a1c22,
-    hemiIntensity: 0.42,
-    sunIntensity: 0.48,
-    sunColor: 0x89a8d8,
-    exposure: 0.96,
-    bloomStrength: 0.52,
-    cloudCoverage: 0.12,
-    cloudDensity: 0.2,
-    lampEmissive: 4.2,
+    fogColor: 0x162238,
+    fogDensity: 0.00055,
+    hemiSky: 0x5677ab,
+    hemiGround: 0x262a34,
+    hemiIntensity: 0.85,
+    sunIntensity: 0.82,
+    sunColor: 0x9bb8eb,
+    exposure: 1.06,
+    bloomStrength: 0.54,
+    cloudCoverage: 0.14,
+    cloudDensity: 0.22,
+    lampEmissive: 4.4,
   },
 };
 
@@ -219,6 +220,7 @@ export async function createExactWebGPUEngine(
   const sunDir = new THREE.Vector3();
   const pmrem = new THREE.PMREMGenerator(renderer);
   let envRT: THREE.RenderTarget | null = null;
+  let hdriEnvRT: THREE.RenderTarget | null = null;
 
   const hemi = new THREE.HemisphereLight(
     PRESETS.golden.hemiSky,
@@ -329,18 +331,25 @@ export async function createExactWebGPUEngine(
 
     bloomPass.strength.value = p.bloomStrength;
     renderer.toneMappingExposure = p.exposure;
+    scene.environmentIntensity = mode === "night" ? 0.35 : 0.48;
 
     for (const mat of lampMaterials) {
       mat.emissiveIntensity = p.lampEmissive;
     }
 
-    // Bake PMREM environment from live SkyMesh for crisp glass/metal reflections
+    // Use real Poly Haven CC0 kloofendal HDRI for crisp daylight glass/metal reflections when loaded
+    if ((mode === "morning" || mode === "golden") && hdriEnvRT) {
+      scene.environment = hdriEnvRT.texture;
+      return;
+    }
+
+    // Fallback live SkyMesh PMREM environment (also used for dusk & night)
     const envScene = new THREE.Scene();
     if (mode === "night") {
-      envScene.background = new THREE.Color(0x162440);
+      envScene.background = new THREE.Color(0x1f3254);
       const moon = new THREE.Mesh(
         new THREE.SphereGeometry(2, 12, 12),
-        new THREE.MeshBasicMaterial({ color: 0x9ab8ea })
+        new THREE.MeshBasicMaterial({ color: 0xaac4f2 })
       );
       moon.position.set(10, 14, 10);
       envScene.add(moon);
@@ -363,6 +372,29 @@ export async function createExactWebGPUEngine(
   }
 
   applySkyAndEnv("golden");
+
+  // Non-blocking load of Poly Haven CC0 sky HDRI (Greg Zaal & Jarod Guest)
+  const hdrUrl = new URL("./hdri/kloofendal_48d_puresky_1k.hdr", window.location.href).href;
+  new HDRLoader().load(
+    hdrUrl,
+    (hdrTex) => {
+      hdrTex.mapping = THREE.EquirectangularReflectionMapping;
+      try {
+        hdriEnvRT = pmrem.fromEquirectangular(hdrTex);
+        if (currentMode === "morning" || currentMode === "golden") {
+          scene.environment = hdriEnvRT.texture;
+        }
+      } catch {
+        // Keep procedural SkyMesh PMREM safely if backend rejects equirectangular conversion
+      } finally {
+        hdrTex.dispose();
+      }
+    },
+    undefined,
+    () => {
+      // Graceful fallback to live SkyMesh PMREM
+    }
+  );
 
   const updateSunFollow = (focus: THREE.Vector3) => {
     const dir =
@@ -396,6 +428,7 @@ export async function createExactWebGPUEngine(
   const dispose = () => {
     window.removeEventListener("resize", resize);
     if (envRT) envRT.dispose();
+    if (hdriEnvRT) hdriEnvRT.dispose();
     pmrem.dispose();
     csm.dispose();
     starGeo.dispose();

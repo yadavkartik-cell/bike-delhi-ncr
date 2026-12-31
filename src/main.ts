@@ -15,6 +15,7 @@ import { BikeController, type VehicleType } from "./physics/BikeController";
 import { DelhiTrafficSystem } from "./traffic/DelhiTrafficSystem";
 import { DelhiSoundscape } from "./audio/DelhiSoundscape";
 import { HERO_LANDMARKS, latLonToENU } from "./config/delhiOrigin";
+import { initCreditsModal } from "./ui/CreditsModal";
 
 interface QABridge {
   __QA_DROP__: (x: number, z: number, heading?: number) => void;
@@ -22,6 +23,7 @@ interface QABridge {
   __QA_SET_TIME__: (mode: TimeOfDay) => void;
   __QA_SET_VEHICLE__: (v: VehicleType) => void;
   __QA_SET_VIEW__: (firstPerson: boolean) => void;
+  __QA_SET_CREDITS__: (open: boolean) => void;
   __QA_STATE__: () => {
     x: number;
     y: number;
@@ -306,6 +308,8 @@ async function bootstrap() {
   // Ensure initial chunks stream immediately around CP origin
   streamer.update(new THREE.Vector3(0, 0, 0));
 
+  const creditsModal = initCreditsModal();
+
   const applyTime = (mode: TimeOfDay) => {
     engine.setTimeOfDay(mode);
     const meta = TIME_META[mode];
@@ -313,6 +317,8 @@ async function bootstrap() {
     timeLabel.textContent = meta.label;
     mats.setNightFactor(meta.night);
     bike.setNightFactor(meta.night);
+    traffic.setNightFactor(meta.night);
+    streetscape.setNightFactor(meta.night);
   };
   applyTime("golden");
 
@@ -458,6 +464,7 @@ async function bootstrap() {
     if (bike.isFirstPerson() !== fp) bike.toggleCameraView();
     camLabel.textContent = bike.isFirstPerson() ? "Handlebar" : "Chase";
   };
+  qa.__QA_SET_CREDITS__ = (open: boolean) => creditsModal.setOpen(open);
   qa.__QA_STATE__ = () => {
     const p = bike.visualGroup.position;
     const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;

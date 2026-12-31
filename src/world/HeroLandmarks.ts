@@ -116,8 +116,8 @@ export function buildHeroLandmarks(
   // =========================================================================
   {
     const cp = new THREE.Group();
-    // Concentric red sandstone walkways & plaza center
-    const outerRing = new THREE.Mesh(new THREE.RingGeometry(42, 48, 48), mats.sandstoneRed);
+    // Concentric red brick walkways & plaza center
+    const outerRing = new THREE.Mesh(new THREE.RingGeometry(42, 48, 48), mats.brickHeritage);
     outerRing.rotation.x = -Math.PI / 2;
     outerRing.position.y = 0.08;
     const innerPlaza = new THREE.Mesh(new THREE.CircleGeometry(22, 48), mats.sandstoneBuff);
@@ -125,7 +125,7 @@ export function buildHeroLandmarks(
     innerPlaza.position.y = 0.12;
     // Four radial brick paths crossing Central Park
     for (let i = 0; i < 4; i++) {
-      const path = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 114), mats.sandstoneRed);
+      const path = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 114), mats.brickHeritage);
       path.rotation.x = -Math.PI / 2;
       path.rotation.z = (i * Math.PI) / 4;
       path.position.y = 0.07;

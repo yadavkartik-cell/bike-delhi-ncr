@@ -67,7 +67,7 @@ export class ChunkStreamer {
 
   private async loadManifest() {
     try {
-      const res = await fetch("/chunks/manifest.json");
+      const res = await fetch(new URL("./chunks/manifest.json", window.location.href).href);
       if (!res.ok) return;
       const list = (await res.json()) as ChunkManifestEntry[];
       for (const item of list) {
@@ -113,7 +113,7 @@ export class ChunkStreamer {
           this.worker.postMessage({
             cx,
             cz,
-            url: `/chunks/chunk_${cx}_${cz}.json`,
+            url: new URL(`./chunks/chunk_${cx}_${cz}.json`, window.location.href).href,
           });
         }
       }
@@ -187,13 +187,13 @@ export class ChunkStreamer {
         metalness: 0.08,
       });
       exactMat.userData.perChunk = true;
-      this.ktx2.load(`/atlases/atlas_${key}_albedo.ktx2`, (tex) => {
+      this.ktx2.load(new URL(`./atlases/atlas_${key}_albedo.ktx2`, window.location.href).href, (tex) => {
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = 16;
         exactMat.map = tex;
         exactMat.needsUpdate = true;
       });
-      this.ktx2.load(`/atlases/atlas_${key}_normal.ktx2`, (ntex) => {
+      this.ktx2.load(new URL(`./atlases/atlas_${key}_normal.ktx2`, window.location.href).href, (ntex) => {
         exactMat.normalMap = ntex;
         exactMat.normalScale.set(1.2, 1.2);
         exactMat.needsUpdate = true;

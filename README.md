@@ -45,6 +45,14 @@ npm run build
 npx playwright test
 ```
 
-## Deployment (Cloudflare Pages + R2)
+## Credits, CC0 Assets & Licenses
 
-See `wrangler.toml`. Deploy `dist/` to Cloudflare Pages and sync `public/chunks/`, `public/atlases/`, and `public/landmarks/` to Cloudflare R2 with `Cache-Control: public, max-age=31536000, immutable`.
+See [`CREDITS.md`](./CREDITS.md) (or click **Credits** inside the live app) for complete attribution covering:
+- **Actively bundled CC0 PBR textures & HDRI** from **Poly Haven** (`kloofendal_48d_partly_cloudy_puresky`, `asphalt_02`, `sandstone_blocks_08`, `grey_plaster_03`, `pavement_03`, `red_brick_03`), **Three.js r187**, **Rapier3D**, **earcut**, **Lucide**, **Google Fonts**, and OpenStreetMap/Overture pipeline schemas.
+- **Complete 15-section reference attribution catalog** from *Bike Around NYC* (`https://bikenyc.netlify.app/`), including all datasets, texture libraries, Sketchfab scans, Freesound recordings, voice models, typefaces, software libraries, and full license notices.
+
+## Deployment (GitHub Pages & Cloudflare Pages)
+
+- **GitHub Pages (Live)**: Deployed automatically via `.github/workflows/deploy-pages.yml` on pushes to `main` using relative asset paths (`base: "./"`).
+- **Cloudflare Pages + R2**: See `wrangler.toml` and `scripts/deploy_r2.sh` to deploy `dist/` with immutable R2 caching.
+
