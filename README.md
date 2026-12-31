@@ -45,14 +45,18 @@ npm run build
 npx playwright test
 ```
 
+## Headless Blender 3D City Pipeline (`blender-city/`)
+
+Replicates the 10-stage [Gizmo Labs Rome 3D city pipeline](https://gizmo-labs.com/guides/claude-code-blender-city/) adapted for Delhi NCR (`config/delhi_ncr.json`, `Makefile`, Geofabrik/osmium extractor, NASA SRTM bare-earth filter, 600 m local median building heights, fast 2D QC check map, headless Blender 4.x scene builder with `ShaderNodeBevel`, terracotta pitched roofs & monument exclusion, and automated `qc_tests.py` assertions).
+
 ## Credits, CC0 Assets & Licenses
 
-See [`CREDITS.md`](./CREDITS.md) (or click **Credits** inside the live app) for complete attribution covering:
-- **Actively bundled CC0 PBR textures & HDRI** from **Poly Haven** (`kloofendal_48d_partly_cloudy_puresky`, `asphalt_02`, `sandstone_blocks_08`, `grey_plaster_03`, `pavement_03`, `red_brick_03`), **Three.js r187**, **Rapier3D**, **earcut**, **Lucide**, **Google Fonts**, and OpenStreetMap/Overture pipeline schemas.
-- **Complete 15-section reference attribution catalog** from *Bike Around NYC* (`https://bikenyc.netlify.app/`), including all datasets, texture libraries, Sketchfab scans, Freesound recordings, voice models, typefaces, software libraries, and full license notices.
+See [`CREDITS.md`](./CREDITS.md) (or click **Credits** inside the live app — **279 entries across 17 sections**) for complete attribution covering:
+- **Actively bundled CC0 PBR textures & HDRI** from **Poly Haven** (`kloofendal_48d_partly_cloudy_puresky`, `asphalt_02`, `sandstone_blocks_08`, `grey_plaster_03`, `pavement_03`, `red_brick_03`, `clay_roof_tiles_02`, `grass_medium_01`), **Three.js r187**, **Rapier3D**, **earcut**, **Lucide**, **Google Fonts**, and OpenStreetMap/Overture pipeline schemas.
+- **Complete reference attribution catalogs** from *Bike Around NYC* (`https://bikenyc.netlify.app/`) and the *Gizmo Labs Blender City Guide* (`https://gizmo-labs.com/guides/claude-code-blender-city/`).
 
 ## Deployment (GitHub Pages & Cloudflare Pages)
 
-- **GitHub Pages (Live)**: Deployed automatically via `.github/workflows/deploy-pages.yml` on pushes to `main` using relative asset paths (`base: "./"`).
+- **GitHub Pages (Live)**: https://yadavkartik-cell.github.io/bike-delhi-ncr/ — deployed automatically via `.github/workflows/deploy-pages.yml` on pushes to `main` using relative asset paths (`base: "./"`).
 - **Cloudflare Pages + R2**: See `wrangler.toml` and `scripts/deploy_r2.sh` to deploy `dist/` with immutable R2 caching.
 

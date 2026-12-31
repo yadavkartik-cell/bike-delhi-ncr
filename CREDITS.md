@@ -1,11 +1,11 @@
 # Credits, Asset Sources & Licenses — Bike Delhi NCR
 
-> **Attribution Transparency**: **Part A** lists the real CC0 Poly Haven textures/HDRI, libraries, fonts, and open-data pipeline schemas **directly bundled or used** in **Bike Delhi NCR**. **Part B (Sections 1–15)** preserves the **complete upstream reference attribution catalog** from *Ride a bike through New York* (`https://bikenyc.netlify.app/`), included verbatim so every credited creator, dataset, scan, sound, typeface, library, and license notice is honored and easy to verify. Unbundled third-party Sketchfab scans, Freesound audio clips, food items, and voice models listed in Part B are **reference attributions only** and are **not** embedded in this repository.
+> **Attribution Transparency**: **Part A** lists the real CC0 Poly Haven textures/HDRI, libraries, fonts, and open-data pipeline schemas **directly bundled or used** in **Bike Delhi NCR**. **Part B (Sections 1–16)** preserves the **complete upstream reference attribution catalog** from *Ride a bike through New York* (`https://bikenyc.netlify.app/`) and the *Gizmo Labs 3D City Blender Guide* (`https://gizmo-labs.com/guides/claude-code-blender-city/`).
 
 ## A. Directly Used & Bundled in Bike Delhi NCR
 
 *Assets, CC0 PBR textures, HDRI lighting, libraries, fonts, and data pipelines actively bundled or executed inside Bike Delhi NCR.*  
-**Status**: `Active in Build` · **Entries**: 14
+**Status**: `Active in Build` · **Entries**: 16
 
 | Source / Asset | Creator / Provider | License | Notes / Modifications |
 |---|---|---|---|
@@ -15,6 +15,8 @@
 | [Poly Haven — grey plaster 03 (diff, nor_gl)](https://polyhaven.com/a/grey_plaster_03) | Rob Tuytel | CC0 1.0 | Bundled & optimized in public/textures/grey_plaster_03_*.jpg for Connaught Place stucco, colonnades, concrete viaducts & terraces. |
 | [Poly Haven — pavement 03 (diff, nor_gl)](https://polyhaven.com/a/pavement_03) | Poly Haven | CC0 1.0 | Bundled & optimized in public/textures/pavement_03_*.jpg for urban Delhi plaza & Kartavya Path stone ground. |
 | [Poly Haven — red brick 03 (diff, nor_gl)](https://polyhaven.com/a/red_brick_03) | Rob Tuytel | CC0 1.0 | Bundled & optimized in public/textures/red_brick_03_*.jpg for Old Delhi masonry & Central Park radial walkways. |
+| [Poly Haven — clay roof tiles 02 (diff, nor_gl)](https://polyhaven.com/a/clay_roof_tiles_02) | Amal Kumar | CC0 1.0 | Bundled & optimized in public/textures/clay_roof_tiles_02_*.jpg; powers Gizmo Labs–style terracotta pitched hip roofs across Old Delhi & residential zones. |
+| [Poly Haven — grass medium 01 (nor_gl)](https://polyhaven.com/a/grass_medium_01) | Poly Haven | CC0 1.0 | Bundled & optimized in public/textures/grass_medium_01_nor.jpg; layers photographic grass micro-relief over sunlit mowing-striped lawns across Central Park, Kartavya Path, India Gate & Lodhi Garden. |
 | [Three.js (r187 WebGPU / TSL / MRT)](https://threejs.org/) | Copyright © 2010–2026 three.js authors | MIT | Core rendering engine (`three@0.187.0`): WebGPURenderer, WebGL2 fallback, RenderPipeline, GTAONode, DenoiseNode, BloomNode, SMAANode, CSMShadowNode, SkyMesh, HDRLoader. |
 | [Rapier3D WASM Physics (@dimforge/rapier3d-compat)](https://rapier.rs/) | Dimforge | Apache 2.0 | Installed dependency (`^0.14.0`): collision detection, raycasting, and rigid-body physics for cycling and buildings. |
 | [earcut (3.0.1)](https://www.npmjs.com/package/earcut) | Copyright (c) 2026, Mapbox | ISC | Polygon triangulation with interior courtyard holes inside the Web Worker chunk builder. |
@@ -419,5 +421,20 @@ Distributed under LPPL v1.3c or later; derived works are requested to change fon
 
 CC0 1.0 dedicates works to the public domain without restriction. CC BY 3.0 / 4.0 allow sharing and adaptation with attribution, license link, and indication of changes made. ODbL 1.0 applies to derivative OpenStreetMap / Overture map databases.
 
----
-*Always verify individual upstream license requirements before redistributing third-party assets.*
+## 16. Headless Blender City Pipeline (Gizmo Labs Guide & Delhi Blueprint)
+
+*Credits from Build any city in 3D with Claude Code and Blender (https://gizmo-labs.com/guides/claude-code-blender-city/) and the companion Delhi NCR 3D City Model Blueprint implemented in blender-city/.*  
+**Status**: `Reference Catalog` · **Entries**: 9
+
+| Source / Asset | Creator / Provider | License | Notes / Modifications |
+|---|---|---|---|
+| [Gizmo Labs — Build any city in 3D with Claude Code and Blender](https://gizmo-labs.com/guides/claude-code-blender-city/) | Gizmo Labs | Methodology & Guide | 10-stage headless pipeline, 1.5km inner zone / 500m outer tiles, pitched roofs, monument exclusion, shader bevels, shadow-matched sun & automated QC assertions. |
+| [Geofabrik Regional OpenStreetMap Extract & osmium](https://download.geofabrik.de/asia/india/northern-zone-latest.osm.pbf) | OpenStreetMap Contributors / Geofabrik / osmcode | ODbL 1.0 | Referenced by blender-city/scripts/01_fetch_osm.sh for offline Delhi NCR layer clipping. |
+| [NASA SRTM 30 m DEM via OpenTopoData](https://api.opentopodata.org/) | NASA / USGS / OpenTopoData | Public Domain | Referenced by blender-city/scripts/02_fetch_dem.py with morphological bare-earth opening filter. |
+| [Esri / Vantor / Earthstar Geographics Satellite Imagery](https://gizmo-labs.com/guides/claude-code-blender-city/) | Esri, Vantor, Earthstar Geographics, GIS User Community | Educational Demo Only | Referenced for educational satellite basemap draping (check commercial license before selling renders). |
+| [Poly Haven — Jacaranda Tree (Leaves Reference)](https://polyhaven.com/a/jacaranda_tree) | Rob Tuytel & Rico Cilliers | CC0 1.0 | Referenced in the Gizmo Labs Blender guide. |
+| [Poly Haven — Additional Textures & Street Props](https://polyhaven.com/) | James Ray Cock, Josh Dean, GurJas Studios, Gonçalo Felício, Kirill Sannikov, Stuart Attenborrow, Amal Kumar, Charlotte Baglioni, Christopher Melani | CC0 1.0 | Outdoor Table Chair Set 01, Planter Box 01–03, Street Lamp 01/02, Large Iron Gate, Metal Trash Can, Fire Hydrant, Painted Wooden Bench, Modular Street Seating, Shrub 01–04, Plastered Wall, Red Plaster Weathered, Grass Ground, Park Dirt, Brick Wall 12, Pine Bark. |
+| [Three D Scans](https://threedscans.com/) | Oliver Laric | Public Scan Archive | Classical statue scans credited in the Gizmo Labs Rome guide. |
+| [Cinzel Typeface](https://fonts.google.com/specimen/Cinzel) | Natanael Gama | OFL 1.1 | Monumental display lettering credited in the Gizmo Labs guide. |
+| [Blender 4.x & Python Scientific Stack](https://www.blender.org/) | Blender Foundation, Shapely, SciPy, NumPy, Matplotlib | GPL / BSD / Permissive | Headless scene generation & Cycles rendering stack in blender-city/scripts/05_build_scene.py. |
+

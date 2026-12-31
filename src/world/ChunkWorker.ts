@@ -271,12 +271,18 @@ self.onmessage = async (e: MessageEvent<{ cx: number; cz: number; url: string }>
   const zoneBuckets: BufferBucket[] = [0, 1, 2, 3, 4, 5].map(() => makeBucket());
   const photoBucket = makeBucket();
   const roofBucket = makeBucket();
+  const roofTileBucket = makeBucket();
   const roadBucket = makeBucket();
   const bridgeBucket = makeBucket();
   const parkBucket = makeBucket();
   const waterBucket = makeBucket();
   const viaductBucket = makeBucket();
   const colliders: number[] = [];
+
+  const detHash = (x: number, z: number, h: number) => {
+    const s = Math.sin(x * 12.9898 + z * 78.233 + h * 37.719) * 43758.5453;
+    return s - Math.floor(s);
+  };
 
   for (const b of chunk.buildings) {
     const rawExt = b.ext;
@@ -289,13 +295,27 @@ self.onmessage = async (e: MessageEvent<{ cx: number; cz: number; url: string }>
 
     // Building AABB collider (compact for fast Rapier creation)
     let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    let avgX = 0, avgZ = 0;
     for (const [x, z] of ext) {
       if (x < minX) minX = x;
       if (x > maxX) maxX = x;
       if (z < minZ) minZ = z;
       if (z > maxZ) maxZ = z;
+      avgX += x;
+      avgZ += z;
     }
+    avgX /= ext.length;
+    avgZ /= ext.length;
     colliders.push(minX, y0, minZ, maxX, y1, maxZ);
+
+    const hasHoles = Boolean(b.holes && b.holes.length > 0);
+    const rndVal = detHash(avgX, avgZ, b.h);
+    const isPitched =
+      !hasHoles &&
+      (zIdx === 3 || zIdx === 0) &&
+      b.h <= 19.0 &&
+      ext.length <= 8 &&
+      rndVal < (zIdx === 3 ? 0.56 : 0.34);
 
     // Exterior walls
     const bayWidth = zIdx === 1 ? 14.0 : zIdx === 4 ? 12.0 : 12.5;
@@ -354,8 +374,62 @@ self.onmessage = async (e: MessageEvent<{ cx: number; cz: number; url: string }>
       }
     }
 
-    // Watertight Earcut Roof (supports interior courtyard holes)
-    triangulateFlatPoly(ext, b.holes || [], y1, 0.06, roofBucket);
+    // Gizmo Labs Style Rooftop Detail: Pitched Terracotta Hip Roofs OR Flat Roofs + Parapets + Mumties
+    if (isPitched) {
+      // Base closure + pitched terracotta clay tile pyramid/hip cap
+      triangulateFlatPoly(ext, [], y1, 0.08, roofTileBucket);
+      const ridgeH = Math.min(4.2, Math.max(2.0, Math.min(maxX - minX, maxZ - minZ) * 0.22));
+      const apex: [number, number, number] = [avgX, y1 + ridgeH, avgZ];
+      for (let i = 0; i < ext.length; i++) {
+        const [x0, z0] = ext[i];
+        const [x1, z1] = ext[(i + 1) % ext.length];
+        const a: [number, number, number] = [x0, y1, z0];
+        const c: [number, number, number] = [x1, y1, z1];
+        // Compute outward upward slope normal
+        const ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2];
+        const vx = apex[0] - a[0], vy = apex[1] - a[1], vz = apex[2] - a[2];
+        let nx = uy * vz - uz * vy;
+        let ny = uz * vx - ux * vz;
+        let nz = ux * vy - uy * vx;
+        const nLen = Math.hypot(nx, ny, nz) || 1;
+        nx /= nLen; ny /= nLen; nz /= nLen;
+        const spanU = Math.max(1, Math.hypot(ux, uz) / 6.0);
+        if (ny >= 0) {
+          pushTri(roofTileBucket, a, c, apex, nx, ny, nz, [0, 0], [spanU, 0], [spanU * 0.5, 1.5]);
+        } else {
+          pushTri(roofTileBucket, a, apex, c, -nx, -ny, -nz, [0, 0], [spanU * 0.5, 1.5], [spanU, 0]);
+        }
+      }
+    } else {
+      // Watertight Earcut flat roof (supports courtyard holes!)
+      triangulateFlatPoly(ext, b.holes || [], y1, 0.06, roofBucket);
+      // Raised crisp parapet rim catching sun along roofline (Gizmo Labs shader-bevel skyline effect)
+      const parapetH = zIdx === 1 ? 1.15 : 0.85;
+      for (let i = 0; i < ext.length; i++) {
+        const [x0, z0] = ext[i];
+        const [x1, z1] = ext[(i + 1) % ext.length];
+        const dx = x1 - x0;
+        const dz = z1 - z0;
+        const len = Math.hypot(dx, dz) || 1;
+        if (len < 1.2) continue;
+        const mx = (x0 + x1) * 0.5;
+        const mz = (z0 + z1) * 0.5;
+        const nx = -dz / len;
+        const nz = dx / len;
+        // Outward coping edge strip
+        pushQuad(roofBucket, [x0, y1, z0], [x1, y1, z1], [x1, y1 + parapetH, z1], [x0, y1 + parapetH, z0], nx, 0, nz, 0, 0, 1, 0.25);
+        pushQuad(roofBucket, [x1, y1, z1], [x0, y1, z0], [x0, y1 + parapetH, z0], [x1, y1 + parapetH, z1], -nx, 0, -nz, 0, 0, 1, 0.25);
+        void mx;
+        void mz;
+      }
+      // Rooftop stair-head mumty / mechanical penthouse box on taller non-courtyard buildings
+      if (!hasHoles && b.h >= 14.0 && maxX - minX > 14 && maxZ - minZ > 14 && rndVal > 0.36) {
+        const pw = Math.min(9.0, (maxX - minX) * 0.28);
+        const pd = Math.min(9.0, (maxZ - minZ) * 0.28);
+        const ph = 2.6 + (rndVal - 0.36) * 3.8;
+        pushBox(roofBucket, avgX + (rndVal - 0.5) * 4, y1 + ph * 0.5, avgZ, pw, ph, pd);
+      }
+    }
   }
 
   // Smooth Road Ribbons & Elevated Delhi Flyovers
@@ -437,6 +511,7 @@ self.onmessage = async (e: MessageEvent<{ cx: number; cz: number; url: string }>
   const zonesOut = zoneBuckets.map(pack);
   const photoOut = pack(photoBucket);
   const roofOut = pack(roofBucket);
+  const roofTileOut = pack(roofTileBucket);
   const roadOut = pack(roadBucket);
   const bridgeOut = pack(bridgeBucket);
   const parkOut = pack(parkBucket);
@@ -445,7 +520,7 @@ self.onmessage = async (e: MessageEvent<{ cx: number; cz: number; url: string }>
   const collidersOut = new Float32Array(colliders);
 
   const transferList: Transferable[] = [collidersOut.buffer];
-  for (const item of [...zonesOut, photoOut, roofOut, roadOut, bridgeOut, parkOut, waterOut, viaductOut]) {
+  for (const item of [...zonesOut, photoOut, roofOut, roofTileOut, roadOut, bridgeOut, parkOut, waterOut, viaductOut]) {
     if (item.pos.byteLength > 0) {
       transferList.push(item.pos.buffer, item.norm.buffer, item.uv.buffer);
     }
@@ -458,6 +533,7 @@ self.onmessage = async (e: MessageEvent<{ cx: number; cz: number; url: string }>
     zones: zonesOut,
     photo: photoOut,
     roof: roofOut,
+    roofTile: roofTileOut,
     road: roadOut,
     bridge: bridgeOut,
     park: parkOut,

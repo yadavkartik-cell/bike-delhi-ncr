@@ -1,7 +1,7 @@
 import { CREDIT_SECTIONS, type CreditSection } from "../config/credits";
 
 const SHORT_TAB_LABELS: Record<string, string> = {
-  all: "All (268)",
+  all: "All (279)",
   direct: "Active in Build",
   city: "The City",
   skies: "Skies",
@@ -18,6 +18,7 @@ const SHORT_TAB_LABELS: Record<string, string> = {
   fonts: "Fonts (36)",
   software: "Software",
   licenses: "Licenses",
+  gizmo: "Blender City",
 };
 
 function escapeHtml(s: string): string {

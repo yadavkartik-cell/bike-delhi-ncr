@@ -526,6 +526,155 @@ export function buildHeroLandmarks(
     root.add(chPlaza, canopy, ringGlow);
   }
 
+  // =========================================================================
+  // 11. SANSAD BHAVAN / OLD PARLIAMENT HOUSE (28.6172°N, 77.2081°E)
+  // =========================================================================
+  {
+    const [sbX, sbZ] = latLonToENU(77.2081, 28.6172);
+    const sb = new THREE.Group();
+    sb.position.set(sbX, 0, sbZ);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(86, 88, 4.2, 48), mats.sandstoneRed);
+    base.position.y = 2.1;
+    base.receiveShadow = true;
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(72, 72, 16, 48), mats.sandstoneBuff);
+    drum.position.y = 12.2;
+    drum.castShadow = drum.receiveShadow = true;
+    const upperRing = new THREE.Mesh(new THREE.CylinderGeometry(84, 85, 3.2, 48), mats.sandstoneBuff);
+    upperRing.position.y = 21.8;
+    const domeDrum = new THREE.Mesh(new THREE.CylinderGeometry(28, 30, 8.5, 32), mats.sandstoneRed);
+    domeDrum.position.y = 26;
+    const centralDome = new THREE.Mesh(new THREE.SphereGeometry(26, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.5), mats.sandstoneBuff);
+    centralDome.position.y = 30.2;
+    centralDome.castShadow = true;
+    // Iconic perimeter ring of 144 sandstone columns (GPU-instanced = 1 draw call!)
+    const pGeo = new THREE.CylinderGeometry(0.95, 1.05, 16.5, 8);
+    const pMesh = new THREE.InstancedMesh(pGeo, mats.sandstoneBuff, 72);
+    const dm = new THREE.Object3D();
+    for (let i = 0; i < 72; i++) {
+      const a = (i / 72) * Math.PI * 2;
+      dm.position.set(Math.cos(a) * 81.5, 12.4, Math.sin(a) * 81.5);
+      dm.updateMatrix();
+      pMesh.setMatrixAt(i, dm.matrix);
+    }
+    pMesh.castShadow = true;
+    disposables.push(pGeo);
+    sb.add(base, drum, upperRing, domeDrum, centralDome, pMesh);
+    root.add(sb);
+  }
+
+  // =========================================================================
+  // 12. JAMA MASJID (28.6507°N, 77.2334°E) — 3 Marble Domes & Twin Minarets
+  // =========================================================================
+  {
+    const [jmX, jmZ] = latLonToENU(77.2334, 28.6507);
+    const jm = new THREE.Group();
+    jm.position.set(jmX, 0, jmZ);
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(92, 5.5, 92), mats.sandstoneRed);
+    plinth.position.y = 2.75;
+    plinth.receiveShadow = true;
+    const hall = new THREE.Mesh(new THREE.BoxGeometry(26, 17, 68), mats.sandstoneRed);
+    hall.position.set(22, 14, 0);
+    hall.castShadow = hall.receiveShadow = true;
+    const iwan = new THREE.Mesh(new THREE.BoxGeometry(29, 23, 18), mats.sandstoneRed);
+    iwan.position.set(22, 17, 0);
+    const iwanTrim = new THREE.Mesh(new THREE.BoxGeometry(29.4, 21.6, 15.2), mats.marbleWhite);
+    iwanTrim.position.set(22, 16.5, 0);
+    const iwanArch = new THREE.Mesh(new THREE.BoxGeometry(30.2, 15.5, 9.6), darkIronMat);
+    iwanArch.position.set(22, 13.4, 0);
+    // Side arched bays along the prayer hall facade
+    for (const az of [-26, -18, 18, 26]) {
+      const sideArch = new THREE.Mesh(new THREE.BoxGeometry(27, 9.5, 5.2), darkIronMat);
+      sideArch.position.set(22, 10.6, az);
+      jm.add(sideArch);
+    }
+    // 3 bulbous white marble domes
+    const domeSpecs = [
+      { z: 0, r: 9.8, y: 29.5 },
+      { z: -20, r: 7.2, y: 27.5 },
+      { z: 20, r: 7.2, y: 27.5 },
+    ];
+    for (const d of domeSpecs) {
+      const dm = new THREE.Mesh(new THREE.SphereGeometry(d.r, 18, 14), mats.marbleWhite);
+      dm.scale.set(1, 1.15, 1);
+      dm.position.set(22, d.y, d.z);
+      dm.castShadow = true;
+      const fin = new THREE.Mesh(new THREE.ConeGeometry(0.45, 3.6, 8), brassMat);
+      fin.position.set(22, d.y + d.r * 1.15 + 1.4, d.z);
+      jm.add(dm, fin);
+    }
+    // Twin 40m flanking red sandstone & marble striped minarets
+    for (const sz of [-36, 36]) {
+      const min = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3.6, 38, 12), mats.sandstoneRed);
+      min.position.set(24, 24.5, sz);
+      min.castShadow = true;
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.3, 1.6, 12), mats.marbleWhite);
+      band.position.set(24, 29, sz);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(2.8, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), mats.marbleWhite);
+      cap.position.set(24, 44, sz);
+      jm.add(min, band, cap);
+    }
+    jm.add(plinth, hall, iwan, iwanTrim, iwanArch);
+    root.add(jm);
+  }
+
+  // =========================================================================
+  // 13. AKSHARDHAM TEMPLE (28.6127°N, 77.2773°E) — Eastern Yamuna Bank
+  // =========================================================================
+  {
+    const [akX, akZ] = latLonToENU(77.2773, 28.6127);
+    const ak = new THREE.Group();
+    ak.position.set(akX, 0, akZ);
+    const lawn = new THREE.Mesh(new THREE.BoxGeometry(165, 0.25, 165), mats.park);
+    lawn.position.y = 0.04;
+    const pool = new THREE.Mesh(new THREE.BoxGeometry(122, 0.35, 122), mats.water);
+    pool.position.y = 0.16;
+    const base = new THREE.Mesh(new THREE.BoxGeometry(82, 5.2, 74), mats.sandstoneBuff);
+    base.position.y = 2.6;
+    base.receiveShadow = true;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(56, 16, 48), mats.sandstoneBuff);
+    body.position.y = 13.2;
+    body.castShadow = true;
+    const portal = new THREE.Mesh(new THREE.BoxGeometry(57.2, 11.5, 12), darkIronMat);
+    portal.position.y = 11.2;
+    const centralShikhara = new THREE.Mesh(new THREE.ConeGeometry(16, 28, 12), mats.sandstoneRed);
+    centralShikhara.position.y = 35;
+    centralShikhara.castShadow = true;
+    const finial = new THREE.Mesh(new THREE.SphereGeometry(1.4, 10, 10), brassMat);
+    finial.position.y = 50;
+    for (const [sx, sz] of [[-20, -16], [20, -16], [-20, 16], [20, 16], [0, -18], [0, 18]]) {
+      const sub = new THREE.Mesh(new THREE.SphereGeometry(6.2, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), mats.sandstoneBuff);
+      sub.position.set(sx, 21.5, sz);
+      sub.castShadow = true;
+      const pil = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, 15.5, 8), mats.sandstoneBuff);
+      pil.position.set(sx * 1.4, 12.8, sz * 1.4);
+      ak.add(sub, pil);
+    }
+    ak.add(lawn, pool, base, body, portal, centralShikhara, finial);
+    root.add(ak);
+  }
+
+  // =========================================================================
+  // 14. YAMUNA RIVER CORRIDOR (Sparkling N-S Eastern Riverbank + Bridge)
+  // =========================================================================
+  {
+    const yamuna = new THREE.Mesh(new THREE.PlaneGeometry(620, 12000), mats.water);
+    yamuna.rotation.x = -Math.PI / 2;
+    yamuna.position.set(4850, 0.08, 0);
+    yamuna.renderOrder = 1;
+    const bankGeo = new THREE.PlaneGeometry(90, 12000);
+    bankGeo.rotateX(-Math.PI / 2);
+    const bankW = new THREE.Mesh(bankGeo, mats.park);
+    bankW.position.set(4500, 0.05, 0);
+    const bankE = new THREE.Mesh(bankGeo, mats.park);
+    bankE.position.set(5200, 0.05, 0);
+    // Clean arched bridge connecting Central Delhi to Akshardham
+    const brDeck = new THREE.Mesh(new THREE.BoxGeometry(740, 1.4, 18), mats.bridgeDeck);
+    brDeck.position.set(4850, 4.5, 2070);
+    brDeck.castShadow = brDeck.receiveShadow = true;
+    disposables.push(bankGeo);
+    root.add(yamuna, bankW, bankE, brDeck);
+  }
+
   // Architectural warm uplighting for iconic night monument silhouettes
   const [igX2, igZ2] = latLonToENU(77.2295, 28.6129);
   const igLight = new THREE.PointLight(0xffcb7d, 180, 140, 1.4);
@@ -538,7 +687,10 @@ export function buildHeroLandmarks(
   rfLight.position.set(rfX2 - 35, 22, rfZ2);
   const cpLight = new THREE.PointLight(0xffecd0, 160, 140, 1.4);
   cpLight.position.set(0, 48, 0);
-  root.add(igLight, ltLight, rfLight, cpLight);
+  const [jmX2, jmZ2] = latLonToENU(77.2334, 28.6507);
+  const jmLight = new THREE.PointLight(0xffd28c, 190, 140, 1.4);
+  jmLight.position.set(jmX2, 26, jmZ2);
+  root.add(igLight, ltLight, rfLight, cpLight, jmLight);
 
   scene.add(root);
 

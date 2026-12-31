@@ -61,7 +61,7 @@ interface LightingPreset {
 const PRESETS: Record<TimeOfDay, LightingPreset> = {
   morning: {
     elevation: 38,
-    azimuth: 118,
+    azimuth: 158,
     turbidity: 3.6,
     rayleigh: 1.5,
     mieCoefficient: 0.0045,

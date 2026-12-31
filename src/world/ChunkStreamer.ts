@@ -24,6 +24,7 @@ interface WorkerChunkResult {
   zones?: WorkerMeshBucket[];
   photo?: WorkerMeshBucket;
   roof?: WorkerMeshBucket;
+  roofTile?: WorkerMeshBucket;
   road?: WorkerMeshBucket;
   bridge?: WorkerMeshBucket;
   park?: WorkerMeshBucket;
@@ -204,6 +205,8 @@ export class ChunkStreamer {
 
     const roof = this.buildMesh(data.roof, this.mats.roof, false, true);
     if (roof) group.add(roof);
+    const roofTile = this.buildMesh(data.roofTile, this.mats.roofTerracotta, true, true);
+    if (roofTile) group.add(roofTile);
     const road = this.buildMesh(data.road, this.mats.road, false, true);
     if (road) {
       road.frustumCulled = false;

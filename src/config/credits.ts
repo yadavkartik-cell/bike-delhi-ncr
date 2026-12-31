@@ -64,6 +64,20 @@ export const CREDIT_SECTIONS: CreditSection[] = [
         "notes": "Bundled & optimized in public/textures/red_brick_03_*.jpg for Old Delhi masonry & Central Park radial walkways."
       },
       {
+        "name": "Poly Haven — clay roof tiles 02 (diff, nor_gl)",
+        "url": "https://polyhaven.com/a/clay_roof_tiles_02",
+        "creator": "Amal Kumar",
+        "license": "CC0 1.0",
+        "notes": "Bundled & optimized in public/textures/clay_roof_tiles_02_*.jpg; powers Gizmo Labs–style terracotta pitched hip roofs across Old Delhi & residential zones."
+      },
+      {
+        "name": "Poly Haven — grass medium 01 (nor_gl)",
+        "url": "https://polyhaven.com/a/grass_medium_01",
+        "creator": "Poly Haven",
+        "license": "CC0 1.0",
+        "notes": "Bundled & optimized in public/textures/grass_medium_01_nor.jpg; layers photographic grass micro-relief over sunlit mowing-striped lawns across Central Park, Kartavya Path, India Gate & Lodhi Garden."
+      },
+      {
         "name": "Three.js (r187 WebGPU / TSL / MRT)",
         "url": "https://threejs.org/",
         "creator": "Copyright © 2010–2026 three.js authors",
@@ -1740,5 +1754,76 @@ export const CREDIT_SECTIONS: CreditSection[] = [
       }
     ],
     "badge": "Reference Catalog"
+  },
+  {
+    "id": "gizmo",
+    "title": "16. Headless Blender City Pipeline (Gizmo Labs Guide & Delhi Blueprint)",
+    "description": "Credits from Build any city in 3D with Claude Code and Blender (https://gizmo-labs.com/guides/claude-code-blender-city/) and the companion Delhi NCR 3D City Model Blueprint implemented in blender-city/.",
+    "badge": "Reference Catalog",
+    "items": [
+      {
+        "name": "Gizmo Labs — Build any city in 3D with Claude Code and Blender",
+        "url": "https://gizmo-labs.com/guides/claude-code-blender-city/",
+        "creator": "Gizmo Labs",
+        "license": "Methodology & Guide",
+        "notes": "10-stage headless pipeline, 1.5km inner zone / 500m outer tiles, pitched roofs, monument exclusion, shader bevels, shadow-matched sun & automated QC assertions."
+      },
+      {
+        "name": "Geofabrik Regional OpenStreetMap Extract & osmium",
+        "url": "https://download.geofabrik.de/asia/india/northern-zone-latest.osm.pbf",
+        "creator": "OpenStreetMap Contributors / Geofabrik / osmcode",
+        "license": "ODbL 1.0",
+        "notes": "Referenced by blender-city/scripts/01_fetch_osm.sh for offline Delhi NCR layer clipping."
+      },
+      {
+        "name": "NASA SRTM 30 m DEM via OpenTopoData",
+        "url": "https://api.opentopodata.org/",
+        "creator": "NASA / USGS / OpenTopoData",
+        "license": "Public Domain",
+        "notes": "Referenced by blender-city/scripts/02_fetch_dem.py with morphological bare-earth opening filter."
+      },
+      {
+        "name": "Esri / Vantor / Earthstar Geographics Satellite Imagery",
+        "url": "https://gizmo-labs.com/guides/claude-code-blender-city/",
+        "creator": "Esri, Vantor, Earthstar Geographics, GIS User Community",
+        "license": "Educational Demo Only",
+        "notes": "Referenced for educational satellite basemap draping (check commercial license before selling renders)."
+      },
+      {
+        "name": "Poly Haven — Jacaranda Tree (Leaves Reference)",
+        "url": "https://polyhaven.com/a/jacaranda_tree",
+        "creator": "Rob Tuytel & Rico Cilliers",
+        "license": "CC0 1.0",
+        "notes": "Referenced in the Gizmo Labs Blender guide."
+      },
+      {
+        "name": "Poly Haven — Additional Textures & Street Props",
+        "url": "https://polyhaven.com/",
+        "creator": "James Ray Cock, Josh Dean, GurJas Studios, Gonçalo Felício, Kirill Sannikov, Stuart Attenborrow, Amal Kumar, Charlotte Baglioni, Christopher Melani",
+        "license": "CC0 1.0",
+        "notes": "Outdoor Table Chair Set 01, Planter Box 01–03, Street Lamp 01/02, Large Iron Gate, Metal Trash Can, Fire Hydrant, Painted Wooden Bench, Modular Street Seating, Shrub 01–04, Plastered Wall, Red Plaster Weathered, Grass Ground, Park Dirt, Brick Wall 12, Pine Bark."
+      },
+      {
+        "name": "Three D Scans",
+        "url": "https://threedscans.com/",
+        "creator": "Oliver Laric",
+        "license": "Public Scan Archive",
+        "notes": "Classical statue scans credited in the Gizmo Labs Rome guide."
+      },
+      {
+        "name": "Cinzel Typeface",
+        "url": "https://fonts.google.com/specimen/Cinzel",
+        "creator": "Natanael Gama",
+        "license": "OFL 1.1",
+        "notes": "Monumental display lettering credited in the Gizmo Labs guide."
+      },
+      {
+        "name": "Blender 4.x & Python Scientific Stack",
+        "url": "https://www.blender.org/",
+        "creator": "Blender Foundation, Shapely, SciPy, NumPy, Matplotlib",
+        "license": "GPL / BSD / Permissive",
+        "notes": "Headless scene generation & Cycles rendering stack in blender-city/scripts/05_build_scene.py."
+      }
+    ]
   }
 ];

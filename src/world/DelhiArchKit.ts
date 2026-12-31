@@ -3,6 +3,7 @@ import * as THREE from "three";
 export interface DelhiMaterialLibrary {
   zones: THREE.MeshStandardMaterial[]; // 0..5 matching merge_heights_and_slice.py
   roof: THREE.MeshStandardMaterial;
+  roofTerracotta: THREE.MeshStandardMaterial;
   road: THREE.MeshStandardMaterial;
   bridgeDeck: THREE.MeshStandardMaterial;
   ground: THREE.MeshStandardMaterial;
@@ -981,9 +982,35 @@ export function createDelhiMaterialLibrary(
     brickHeritage.needsUpdate = true;
   });
 
+  // 6. Gizmo Labs Blueprint CC0: Terracotta Clay Roof Tiles (clay_roof_tiles_02)
+  const roofTerracotta = new THREE.MeshStandardMaterial({
+    color: 0xc86442,
+    roughness: 0.78,
+    metalness: 0.04,
+  });
+  allMatsList.push(roofTerracotta);
+  texLoader.load(relTex("clay_roof_tiles_02_diff.jpg"), (dt) => {
+    roofTerracotta.map = configureTex(dt, true, 1, 1);
+    roofTerracotta.color.setHex(0xe5a282);
+    roofTerracotta.needsUpdate = true;
+  });
+  texLoader.load(relTex("clay_roof_tiles_02_nor.jpg"), (nt) => {
+    roofTerracotta.normalMap = configureTex(nt, false, 1, 1);
+    roofTerracotta.normalScale.set(0.9, 0.9);
+    roofTerracotta.needsUpdate = true;
+  });
+
+  // 7. Gizmo Labs Blueprint CC0: Photographic Park Lawn micro-relief (grass_medium_01 normal map over lush mowing-stripe lawn!)
+  texLoader.load(relTex("grass_medium_01_nor.jpg"), (nt) => {
+    envBuilt.park.normalMap = configureTex(nt, false, 1, 1);
+    envBuilt.park.normalScale.set(0.32, 0.32);
+    envBuilt.park.needsUpdate = true;
+  });
+
   return {
     zones,
     roof: envBuilt.roof,
+    roofTerracotta,
     road: roadBuilt.mat,
     bridgeDeck: bridgeBuilt.mat,
     ground: envBuilt.ground,

@@ -1,0 +1,27 @@
+{
+  "project": "delhi_ncr",
+  "anchor": { "lat": 28.6129, "lon": 77.2295, "name": "India Gate" },
+  "bbox_outer": { "west": 77.1520, "south": 28.5450, "east": 77.3070, "north": 28.6800 },
+  "bbox_test_700m": { "west": 77.2259, "south": 28.6097, "east": 77.2331, "north": 28.6160 },
+  "inner_radius_m": 1500,
+  "tile_size_m": 500,
+  "sun": { "elevation_deg": 38.0, "azimuth_deg": 158.0 },
+  "landmarks_exclude_generic": [
+    "India Gate",
+    "Rashtrapati Bhavan",
+    "Parliament House",
+    "Sansad Bhavan",
+    "Humayun's Tomb",
+    "Red Fort",
+    "Jama Masjid",
+    "Akshardham",
+    "Lotus Temple",
+    "Qutub Minar"
+  ],
+  "cameras": {
+    "hero_aerial":   { "loc": [-1600, -1900, 680], "target": [0, 0, 20], "lens": 38 },
+    "kartavya_axis": { "loc": [-1200,    0, 140], "target": [400, 0, 25], "lens": 42 },
+    "yamuna_view":   { "loc": [ 2400, -1800, 520], "target": [300, 200, 15], "lens": 35 },
+    "test_block":    { "loc": [ -420, -480, 220], "target": [0, 0, 10], "lens": 40 }
+  }
+}
