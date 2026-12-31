@@ -217,21 +217,25 @@ export class ChunkStreamer {
     const road = this.buildMesh(data.road, this.mats.road, false, true);
     if (road) {
       road.frustumCulled = false;
+      road.renderOrder = 0;
       group.add(road);
     }
     const bridge = this.buildMesh(data.bridge, this.mats.bridgeDeck, true, true);
     if (bridge) {
       bridge.frustumCulled = false;
+      bridge.renderOrder = 1;
       group.add(bridge);
     }
     const park = this.buildMesh(data.park, this.mats.park, false, true);
     if (park) {
       park.frustumCulled = false;
+      park.renderOrder = -1;
       group.add(park);
     }
     const water = this.buildMesh(data.water, this.mats.water, false, true);
     if (water) {
       water.frustumCulled = false;
+      water.renderOrder = 1;
       group.add(water);
     }
     const viaduct = this.buildMesh(

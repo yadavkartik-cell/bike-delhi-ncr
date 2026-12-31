@@ -239,11 +239,13 @@ async function bootstrap() {
   csmSetup(mats.concreteViaduct);
   engine.lampMaterials.push(mats.lampGlow);
 
-  // Base expansive Delhi NCR Ground Plane (40 km × 40 km, lowered 8cm below parks/roads)
-  const groundGeo = new THREE.PlaneGeometry(40000, 40000);
+  // Infinite-horizon player-following ground grid (fine 100m quads = zero depth precision drift!)
+  const groundGeo = new THREE.PlaneGeometry(8000, 8000, 80, 80);
   groundGeo.rotateX(-Math.PI / 2);
+  mats.ground.map!.repeat.set(60, 60);
   const ground = new THREE.Mesh(groundGeo, mats.ground);
-  ground.position.y = -0.08;
+  ground.position.y = -0.18;
+  ground.renderOrder = -2;
   ground.receiveShadow = true;
   engine.scene.add(ground);
 
@@ -438,22 +440,18 @@ async function bootstrap() {
   const qa = window as unknown as QABridge;
   qa.__QA_DROP__ = (x: number, z: number, heading?: number) => {
     streamer.update(new THREE.Vector3(x, 0, z));
-    bike.dropAt(x, z, engine.camera.position, heading);
-    // Complete drop immediately if QA wants direct street positioning
-    if (isQA) {
-      bike.mode = "RIDING";
-      syncModeUI("RIDING");
-      bike.update(0.016, engine.camera);
-    }
+    bike.dropAt(x, z, engine.camera.position, heading, true);
+    bike.update(0.016, engine.camera);
   };
   qa.__QA_TELEPORT_LANDMARK__ = (id: string) => {
     const lm = HERO_LANDMARKS.find((l) => l.id === id);
     if (!lm) return;
     const [lx, lz] = latLonToENU(lm.lon, lm.lat);
-    streamer.update(new THREE.Vector3(lx + lm.dropOffset[0], 0, lz + lm.dropOffset[1]));
-    bike.dropAt(lx + lm.dropOffset[0], lz + lm.dropOffset[1], engine.camera.position, lm.heading);
-    bike.mode = "RIDING";
-    syncModeUI("RIDING");
+    const tx = lx + lm.dropOffset[0];
+    const tz = lz + lm.dropOffset[1];
+    streamer.update(new THREE.Vector3(tx, 0, tz));
+    bike.dropAt(tx, tz, engine.camera.position, lm.heading, true);
+    bike.update(0.016, engine.camera);
   };
   qa.__QA_SET_TIME__ = (mode: TimeOfDay) => applyTime(mode);
   qa.__QA_SET_VEHICLE__ = (v: VehicleType) => bike.setVehicle(v);
@@ -473,8 +471,8 @@ async function bootstrap() {
       speed: bike.getSpeed(),
       speedKmh: bike.getSpeedKmh(),
       fps: Math.round(fps),
-      drawCalls: engine.renderer.info.render.calls,
-      triangles: engine.renderer.info.render.triangles,
+      drawCalls: engine.sceneStats.drawCalls,
+      triangles: engine.sceneStats.triangles,
       memoryMB: mem ? Math.round(mem.usedJSHeapSize / 1048576) : 0,
       mode: bike.mode,
       vehicle: bike.vehicleType,
@@ -501,6 +499,8 @@ async function bootstrap() {
     bike.update(dt, engine.camera);
     const activePos =
       bike.mode === "AERIAL" ? engine.camera.position : bike.visualGroup.position;
+    ground.position.x = Math.floor(activePos.x / 200) * 200;
+    ground.position.z = Math.floor(activePos.z / 200) * 200;
     streamer.update(activePos);
     traffic.update(dt, bike.visualGroup.position);
     heroLandmarks.update(tSec);

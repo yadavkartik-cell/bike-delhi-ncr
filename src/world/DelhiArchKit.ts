@@ -593,9 +593,6 @@ function buildRoadMaterial(maxAnisotropy: number, isBridge = false): {
     normalScale: new THREE.Vector2(0.55, 0.55),
     roughness: 0.86,
     metalness: 0.04,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -1,
   });
   return { mat, textures: [map, normalMap] };
 }
@@ -666,9 +663,6 @@ function buildParkAndGroundMats(maxAnisotropy: number) {
     map: parkMap,
     roughness: 0.95,
     metalness: 0.0,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -1,
   });
 
   // Base urban ground: seamless organic warm Delhi plaza stone/soil fabric (no checkerboard!)
@@ -738,9 +732,6 @@ function buildParkAndGroundMats(maxAnisotropy: number) {
     normalScale: new THREE.Vector2(0.42, 0.42),
     roughness: 0.12,
     metalness: 0.65,
-    polygonOffset: true,
-    polygonOffsetFactor: -2,
-    polygonOffsetUnits: -2,
   });
 
   return {
