@@ -1,0 +1,122 @@
+[
+  {
+    "id": "india_gate",
+    "name": "India Gate & Canopy",
+    "hindi": "इंडिया गेट",
+    "url": "/landmarks/india_gate.glb",
+    "lon": 77.2295,
+    "lat": 28.6129,
+    "y": 0,
+    "rotY": 0.0,
+    "type": "glb",
+    "tier": "Tier-3 Hero Landmark",
+    "exclusion_geojson": {
+      "type": "Polygon",
+      "coordinates": [[
+        [77.2278, 28.6114], [77.2314, 28.6114],
+        [77.2314, 28.6144], [77.2278, 28.6144],
+        [77.2278, 28.6114]
+      ]]
+    }
+  },
+  {
+    "id": "cp_central_flag",
+    "name": "Connaught Place Central Park",
+    "hindi": "कनॉट प्लेस",
+    "url": "/landmarks/cp_colonnade.glb",
+    "lon": 77.2167,
+    "lat": 28.6315,
+    "y": 0,
+    "rotY": 0.0,
+    "type": "glb",
+    "tier": "Tier-3 Modular Colonnade",
+    "exclusion_geojson": {
+      "type": "Polygon",
+      "coordinates": [[
+        [77.2153, 28.6303], [77.2181, 28.6303],
+        [77.2181, 28.6327], [77.2153, 28.6327],
+        [77.2153, 28.6303]
+      ]]
+    }
+  },
+  {
+    "id": "qutub_minar",
+    "name": "Qutub Minar Complex",
+    "hindi": "क़ुतुब मीनार",
+    "url": "/landmarks/qutub_minar.spz",
+    "lon": 77.1855,
+    "lat": 28.5245,
+    "y": 0,
+    "rotY": 0.0,
+    "type": "splat",
+    "tier": "Tier-3 3D Splat (.spz)",
+    "exclusion_geojson": {
+      "type": "Polygon",
+      "coordinates": [[
+        [77.1843, 28.5234], [77.1867, 28.5234],
+        [77.1867, 28.5256], [77.1843, 28.5256],
+        [77.1843, 28.5234]
+      ]]
+    }
+  },
+  {
+    "id": "red_fort",
+    "name": "Red Fort (Lahori Gate)",
+    "hindi": "लाल क़िला",
+    "url": "/landmarks/red_fort_lahori.spz",
+    "lon": 77.2410,
+    "lat": 28.6562,
+    "y": 0,
+    "rotY": 1.5708,
+    "type": "splat",
+    "tier": "Tier-3 3D Splat (.spz)",
+    "exclusion_geojson": {
+      "type": "Polygon",
+      "coordinates": [[
+        [77.2398, 28.6542], [77.2452, 28.6542],
+        [77.2452, 28.6584], [77.2398, 28.6584],
+        [77.2398, 28.6542]
+      ]]
+    }
+  },
+  {
+    "id": "lotus_temple",
+    "name": "Lotus Temple",
+    "hindi": "लोटस टेम्पल",
+    "url": "/landmarks/lotus_temple.glb",
+    "lon": 77.2588,
+    "lat": 28.5535,
+    "y": 0,
+    "rotY": 0.52,
+    "type": "glb",
+    "tier": "Tier-3 Draco .GLB",
+    "exclusion_geojson": {
+      "type": "Polygon",
+      "coordinates": [[
+        [77.2572, 28.5522], [77.2604, 28.5522],
+        [77.2604, 28.5548], [77.2572, 28.5548],
+        [77.2572, 28.5522]
+      ]]
+    }
+  },
+  {
+    "id": "humayuns_tomb",
+    "name": "Humayun's Tomb",
+    "hindi": "हुमायूँ का मक़बरा",
+    "url": "/landmarks/humayuns_tomb.spz",
+    "lon": 77.2507,
+    "lat": 28.5933,
+    "y": 0,
+    "rotY": 0.0,
+    "type": "splat",
+    "tier": "Tier-3 3D Splat (.spz)",
+    "exclusion_geojson": {
+      "type": "Polygon",
+      "coordinates": [[
+        [77.2490, 28.5918], [77.2524, 28.5918],
+        [77.2524, 28.5948], [77.2490, 28.5948],
+        [77.2490, 28.5918]
+      ]]
+    }
+  }
+]

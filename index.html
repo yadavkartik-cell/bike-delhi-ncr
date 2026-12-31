@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23c85232'/><circle cx='32' cy='32' r='18' fill='none' stroke='%23fffaf0' stroke-width='4'/><path d='M22 36l10-14 10 14' fill='none' stroke='%23e4b856' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+    <title>Bike Delhi NCR — High-Resolution 3D Open-World Cycling Simulator</title>
+    <meta name="description" content="Ride through Connaught Place, India Gate, Kartavya Path, Red Fort, Qutub Minar, Lotus Temple, and DLF CyberHub in a crisp 60 FPS WebGL 3D cycling simulator anchored to real Delhi NCR coordinates." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="canvas-root"></div>
+
+    <!-- Subtle loading veil shown only during Rapier WASM + initial chunk boot -->
+    <div id="loader" class="loader">
+      <div class="loader-inner">
+        <div class="loader-ring"></div>
+        <div class="loader-title">BIKE DELHI NCR</div>
+        <div class="loader-sub">दिल्ली एनसीआर · Loading Connaught Place ENU world…</div>
+      </div>
+    </div>
+
+    <!-- Minimal floating wordmark & aerial drop-in controls -->
+    <header id="hud-brand" class="hud-brand">
+      <h1 class="brand-title">Bike Delhi NCR</h1>
+      <div class="brand-hi">दिल्ली एनसीआर · 28.6315° N, 77.2167° E</div>
+    </header>
+
+    <!-- Top-left active location pill (shown while riding) -->
+    <div id="hud-location" class="hud-pill hud-location hidden">
+      <div class="loc-dot"></div>
+      <div class="loc-text">
+        <div id="loc-name" class="loc-en">Connaught Place</div>
+        <div id="loc-sub" class="loc-hi">कनॉट प्लेस · Inner Circle</div>
+      </div>
+    </div>
+
+    <!-- Top-right crisp action bar -->
+    <nav id="hud-toolbar" class="hud-toolbar" aria-label="Simulator controls">
+      <button id="btn-time" class="hud-btn" title="Cycle Time of Day">
+        <span id="time-icon">☀</span>
+        <span id="time-label">Golden</span>
+      </button>
+      <button id="btn-vehicle" class="hud-btn" title="Switch Vehicle (V)">
+        <span id="veh-label">Cycle</span>
+      </button>
+      <button id="btn-cam" class="hud-btn hidden" title="Toggle Camera View (C)">
+        <span id="cam-label">Chase</span>
+      </button>
+      <button id="btn-audio" class="hud-btn icon-only" title="Toggle Sound" aria-label="Toggle Sound">
+        <span id="audio-icon">🔊</span>
+      </button>
+      <button id="btn-aerial" class="hud-btn hidden" title="Return to Aerial Flyover (M)">
+        <span>Aerial</span>
+      </button>
+      <button id="btn-destinations" class="hud-btn accent" title="Jump to Delhi Landmarks">
+        <span>Explore NCR</span>
+      </button>
+    </nav>
+
+    <!-- Slide-over landmark selector drawer -->
+    <aside id="landmark-drawer" class="landmark-drawer hidden" aria-label="Delhi NCR Destinations">
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-title">Delhi NCR Landmarks</div>
+          <div class="drawer-sub">Real WGS84 coordinates anchored at Rajiv Chowk</div>
+        </div>
+        <button id="btn-close-drawer" class="drawer-close" aria-label="Close">×</button>
+      </div>
+      <div id="landmark-list" class="landmark-list"></div>
+    </aside>
+
+    <!-- Aerial flyover bottom call-to-action -->
+    <div id="aerial-cta" class="aerial-cta">
+      <div class="cta-prompt">Click any street to drop in · or start cycling right away</div>
+      <div class="cta-buttons">
+        <button id="btn-start-cp" class="cta-primary">Ride Connaught Place</button>
+        <button id="btn-start-ig" class="cta-secondary">Ride India Gate</button>
+      </div>
+    </div>
+
+    <!-- Bottom-left Speedometer + Minimap (shown while riding) -->
+    <div id="hud-cluster" class="hud-cluster hidden">
+      <canvas id="minimap" width="136" height="136" class="minimap"></canvas>
+      <div class="speed-card">
+        <div class="speed-row">
+          <span id="hud-speed" class="speed-val">0</span>
+          <span class="speed-unit">km/h</span>
+        </div>
+        <div class="speed-meta">
+          <span id="hud-odo">0.00 km</span>
+          <span class="meta-sep">·</span>
+          <span id="hud-compass">N</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiet bottom-right keybind hints (shown while riding) -->
+    <div id="hud-hints" class="hud-hints hidden">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Ride</span>
+      <span><kbd>Shift</kbd> Sprint</span>
+      <span><kbd>B</kbd> Bell</span>
+      <span><kbd>V</kbd> Vehicle</span>
+      <span><kbd>C</kbd> View</span>
+      <span><kbd>M</kbd> Aerial</span>
+    </div>
+
+    <!-- Compact perf telemetry badge (toggled via F3 or ?qa=1) -->
+    <div id="hud-perf" class="hud-perf hidden">
+      <span id="perf-fps">60 FPS</span>
+      <span id="perf-dc">0 DC</span>
+      <span id="perf-chunks">0 CH</span>
+    </div>
+
+    <!-- Touch controls (shown only on coarse pointers when riding) -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="touch-left">
+        <button id="touch-left-btn" class="touch-btn" aria-label="Steer Left">◀</button>
+        <button id="touch-right-btn" class="touch-btn" aria-label="Steer Right">▶</button>
+      </div>
+      <div class="touch-right">
+        <button id="touch-bell-btn" class="touch-btn small" aria-label="Bell">🔔</button>
+        <button id="touch-brake-btn" class="touch-btn" aria-label="Brake">Brake</button>
+        <button id="touch-go-btn" class="touch-btn primary" aria-label="Pedal">Go</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

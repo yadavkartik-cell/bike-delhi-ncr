@@ -1,0 +1,50 @@
+# Bike Delhi NCR
+
+A high-resolution, 60 FPS, browser-based 3D open-world cycling simulator inspired by **Bike Around NYC**, engineered directly from the **Bike Delhi NCR Complete Engineering Blueprint**.
+
+## Architecture Highlights
+
+- **Local ENU Tangent Plane Projection (`src/config/delhiOrigin.ts`)** — Anchored at Connaught Place Central Park (`28.6315°N, 77.2167°E, elev=216.0m`) with `+X = East`, `+Y = Up`, `-Z = North` to guarantee sub-millimeter 32-bit float precision across the NCR.
+- **3-Tier Progressive Fidelity Pipeline (`pipeline/`)**
+  - `extract_delhi.sql` — DuckDB Overture Maps S3 Parquet extractor for buildings, stepped `building_part` volumes, and transportation segments.
+  - `merge_heights_and_slice.py` — Height fusion (Overture + Google Open Buildings 2.5D + Copernicus 30m DEM), architectural zone classification (0–5), landmark exclusion zones, and 500m × 500m spatial chunk slicing. Includes pure-stdlib `--mock-cp` generator exporting **73 Core Delhi NCR chunks** covering Connaught Place, Janpath, Kartavya Path, India Gate, Khan Market, Lodhi Garden, Humayun's Tomb, Chandni Chowk / Red Fort, Qutub Minar, Lotus Temple, AIIMS Flyover, and DLF CyberHub.
+  - `project_street_facades.py` — Street-photo homography projection, occlusion mask inpainting hook (YOLOv8/SAM2/LaMa), Sobel relief normal map synthesis (with Depth Anything V2 hook), and 2048×2048 albedo/normal atlas packer.
+  - `compress_assets.sh` — Batch `toktx --t2 --uastc` KTX2 compression & `@gltf-transform/cli` Draco optimization.
+- **High-DPI Rendering Stack (`src/engine/RendererSetup.ts`)** — Three.js r175 WebGL2 at up to `2× DPR`, atmospheric `Sky` shader (Morning / Golden Hour / Dusk / Night presets + starfield), `PMREM` environment reflections, 3-cascade `CSM` shadows (`2048px`), `N8AO` ambient occlusion (half-res), `Bloom`, `SMAA`, and `ACES Filmic` tone mapping.
+- **Web Worker & Hysteresis Chunk Streamer (`src/world/ChunkWorker.ts`, `src/world/ChunkStreamer.ts`)** — Off-thread `earcut` extrusion (including interior courtyard holes), zero-copy transferable `Float32Array` buffers, `1,600m` load radius, and `1,850m` eviction deadband with full GPU/Rapier disposal.
+- **Authentic Delhi Architecture & Hero Monuments (`src/world/DelhiArchKit.ts`, `src/world/HeroLandmarks.ts`)** — Procedural PBR Albedo/Normal/Roughness/Emissive textures for all 6 Delhi zones, radial fluted Doric colonnades, Neem & Amaltas avenue trees, vintage streetlamps, bilingual Hindi/English road signboards, rooftop Sintex water tanks, and detailed 3D replicas of **India Gate & Canopy** (rideable arch opening), **Connaught Place Central Park & 63m waving Tricolour**, **Red Fort (Lahori Gate)**, **Qutub Minar**, **Lotus Temple (27 marble petals & 9 pools)**, **Humayun's Tomb**, **Jantar Mantar**, **Lodhi Garden**, **Rashtrapati Bhavan**, and **DLF CyberHub**.
+- **Rapier3D Physics & Vehicles (`src/physics/BikeController.ts`)** — Aerial flyover click-to-drop with `1.1s` cubic ease-out swoop, arcade-sim longitudinal physics, speed-damped steering with centripetal chassis lean (`±32°`), switchable **City Cycle**, **E-Rickshaw**, and **Delhi Scooter** rigs, dynamic chase / 1st-person handlebar camera, and touch controls.
+- **Living Delhi Traffic & Audio (`src/traffic/DelhiTrafficSystem.ts`, `src/audio/DelhiSoundscape.ts`)** — GPU-instanced green-and-yellow auto-rickshaws (180), orange/red DTC buses, cars, and 6-coach silver DMRC Metro trains on elevated viaducts; procedural Web Audio freehub clicks, wind rush, playable brass cycle bell, horn, and distant city hum.
+
+## Controls
+
+| Key | Action |
+|---|---|
+| `W / A / S / D` or Arrow Keys | Pedal, Steer, Brake / Reverse |
+| `Shift` | Sprint / Boost |
+| `Space` | Hard Brake |
+| `B` / `H` | Ring Cycle Bell / Horn |
+| `V` | Switch Vehicle (Cycle → E-Rickshaw → Scooter) |
+| `C` | Toggle 3rd-Person Chase / 1st-Person Handlebar Camera |
+| `M` | Return to Aerial Flyover |
+| `F3` | Toggle Live FPS / Draw Call / Chunk Telemetry |
+
+## Local Development
+
+```bash
+npm install
+python3 pipeline/merge_heights_and_slice.py --mock-cp
+npm run dev
+```
+
+## Verification & QA
+
+```bash
+npx tsc --noEmit
+npm run build
+npx playwright test
+```
+
+## Deployment (Cloudflare Pages + R2)
+
+See `wrangler.toml`. Deploy `dist/` to Cloudflare Pages and sync `public/chunks/`, `public/atlases/`, and `public/landmarks/` to Cloudflare R2 with `Cache-Control: public, max-age=31536000, immutable`.

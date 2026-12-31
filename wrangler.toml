@@ -1,0 +1,10 @@
+name = "bike-delhi-ncr"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "dist"
+
+# Upload chunks/, atlases/, and landmarks/ to Cloudflare R2 for $0 egress:
+#   wrangler r2 bucket create bike-delhi-ncr-assets
+#   wrangler r2 object put bike-delhi-ncr-assets/chunks/... --cache-control="public, max-age=31536000, immutable"
+[[r2_buckets]]
+binding = "ASSETS_BUCKET"
+bucket_name = "bike-delhi-ncr-assets"
