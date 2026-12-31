@@ -16,12 +16,9 @@
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.14.0",
     "@types/earcut": "^3.0.0",
-    "@types/three": "^0.175.0",
+    "@types/three": "^0.187.0",
     "earcut": "^3.0.1",
     "lucide": "^1.97.0",
-    "n8ao": "^2.1.2",
-    "postprocessing": "^6.37.2",
-    "three": "^0.175.0",
-    "three-csm": "^4.2.1"
+    "three": "^0.187.0"
   }
 }

@@ -744,8 +744,14 @@ function buildParkAndGroundMats(maxAnisotropy: number) {
   };
 }
 
-export function createDelhiMaterialLibrary(renderer: THREE.WebGLRenderer): DelhiMaterialLibrary {
-  const maxAniso = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+export function createDelhiMaterialLibrary(
+  renderer: { getMaxAnisotropy?: () => number; capabilities?: { getMaxAnisotropy?: () => number } }
+): DelhiMaterialLibrary {
+  const rawAniso =
+    renderer.getMaxAnisotropy?.() ??
+    renderer.capabilities?.getMaxAnisotropy?.() ??
+    16;
+  const maxAniso = Math.min(16, Math.max(1, rawAniso));
   const allTextures: THREE.Texture[] = [];
   const allMats: THREE.Material[] = [];
   const windowEmissiveMats: THREE.MeshStandardMaterial[] = [];

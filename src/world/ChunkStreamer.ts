@@ -1,6 +1,5 @@
-import * as THREE from "three";
+import * as THREE from "three/webgpu";
 import { KTX2Loader } from "three/examples/jsm/loaders/KTX2Loader.js";
-import { CSM } from "three/examples/jsm/csm/CSM.js";
 import { DELHI_ORIGIN } from "../config/delhiOrigin";
 import type { DelhiMaterialLibrary } from "./DelhiArchKit";
 
@@ -39,9 +38,8 @@ export class ChunkStreamer {
   private validChunks = new Set<string>();
   private manifestReady = false;
   private worker: Worker;
-  private ktx2: KTX2Loader;
+  private ktx2: KTX2Loader | null = null;
   private scene: THREE.Scene;
-  private csm: CSM;
   private mats: DelhiMaterialLibrary;
   private onCollidersReady: (key: string, aabbs: Float32Array) => void;
   private onChunkEvicted: (key: string) => void;
@@ -49,14 +47,11 @@ export class ChunkStreamer {
 
   constructor(
     scene: THREE.Scene,
-    renderer: THREE.WebGLRenderer,
-    csm: CSM,
     mats: DelhiMaterialLibrary,
     onCollidersReady: (key: string, aabbs: Float32Array) => void,
     onChunkEvicted: (key: string) => void
   ) {
     this.scene = scene;
-    this.csm = csm;
     this.mats = mats;
     this.onCollidersReady = onCollidersReady;
     this.onChunkEvicted = onChunkEvicted;
@@ -66,10 +61,6 @@ export class ChunkStreamer {
     });
     this.worker.onmessage = (e: MessageEvent<WorkerChunkResult>) =>
       this.handleWorkerMesh(e.data);
-
-    this.ktx2 = new KTX2Loader()
-      .setTranscoderPath("/basis/")
-      .detectSupport(renderer);
 
     this.loadManifest();
   }
@@ -190,7 +181,7 @@ export class ChunkStreamer {
     }
 
     // Tier-2 exact photo-projected walls (only attached if KTX2 atlas exists)
-    if (data.photo && data.photo.pos.length > 0) {
+    if (data.photo && data.photo.pos.length > 0 && this.ktx2) {
       const exactMat = new THREE.MeshStandardMaterial({
         roughness: 0.78,
         metalness: 0.08,
@@ -207,7 +198,6 @@ export class ChunkStreamer {
         exactMat.normalScale.set(1.2, 1.2);
         exactMat.needsUpdate = true;
       });
-      this.csm.setupMaterial(exactMat);
       const pm = this.buildMesh(data.photo, exactMat, true, true);
       if (pm) group.add(pm);
     }
@@ -255,7 +245,7 @@ export class ChunkStreamer {
 
   public dispose() {
     this.worker.terminate();
-    this.ktx2.dispose();
+    this.ktx2?.dispose();
     for (const [, group] of this.loaded.entries()) {
       this.scene.remove(group);
       group.traverse((o) => {

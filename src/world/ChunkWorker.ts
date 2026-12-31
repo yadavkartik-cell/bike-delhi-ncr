@@ -141,48 +141,101 @@ function triangulateFlatPoly(
   }
 }
 
+/**
+ * Algorithm 5: Miter-clamped road ribbon generator.
+ * Computes perpendicular segment normals, averages tangent bisectors at interior vertices
+ * (clamped <= 2.0 * width to avoid spikes on acute turns), and subdivides spans > 32m.
+ */
 function buildRibbon(
   pts: [number, number, number][],
   halfW: number,
   bucket: BufferBucket,
   tileLen = 18
 ) {
-  let distAcc = 0;
+  if (pts.length < 2) return;
+  // Subdivide long spans > 32m for crisp CSM shadows & fog interpolation
+  const dense: [number, number, number][] = [pts[0]];
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i];
     const b = pts[i + 1];
-    const totalDx = b[0] - a[0];
-    const totalDz = b[2] - a[2];
-    const totalLen = Math.hypot(totalDx, totalDz);
-    if (totalLen < 0.05) continue;
-    const steps = Math.max(1, Math.ceil(totalLen / 32));
-    const nx = (-totalDz / totalLen) * halfW;
-    const nz = (totalDx / totalLen) * halfW;
-    for (let s = 0; s < steps; s++) {
-      const t0 = s / steps;
-      const t1 = (s + 1) / steps;
-      const p0: [number, number, number] = [
-        a[0] + totalDx * t0,
-        a[1] + (b[1] - a[1]) * t0,
-        a[2] + totalDz * t0,
-      ];
-      const p1: [number, number, number] = [
-        a[0] + totalDx * t1,
-        a[1] + (b[1] - a[1]) * t1,
-        a[2] + totalDz * t1,
-      ];
-      const segLen = totalLen / steps;
-      const v0: [number, number, number] = [p0[0] + nx, p0[1], p0[2] + nz];
-      const v1: [number, number, number] = [p0[0] - nx, p0[1], p0[2] - nz];
-      const v2: [number, number, number] = [p1[0] - nx, p1[1], p1[2] - nz];
-      const v3: [number, number, number] = [p1[0] + nx, p1[1], p1[2] + nz];
-      const uStart = distAcc / tileLen;
-      const uEnd = (distAcc + segLen) / tileLen;
-      // Outward upward (+Y) winding in Three.js XZ plane
-      pushTri(bucket, v0, v2, v1, 0, 1, 0, [0, uStart], [1, uEnd], [1, uStart]);
-      pushTri(bucket, v0, v3, v2, 0, 1, 0, [0, uStart], [0, uEnd], [1, uEnd]);
-      distAcc += segLen;
+    const len = Math.hypot(b[0] - a[0], b[2] - a[2]);
+    if (len < 0.05) continue;
+    const steps = Math.max(1, Math.ceil(len / 32));
+    for (let s = 1; s <= steps; s++) {
+      const t = s / steps;
+      dense.push([
+        a[0] + (b[0] - a[0]) * t,
+        a[1] + (b[1] - a[1]) * t,
+        a[2] + (b[2] - a[2]) * t,
+      ]);
     }
+  }
+  if (dense.length < 2) return;
+
+  // Segment unit normals in XZ plane
+  const segNormals: [number, number][] = [];
+  for (let i = 0; i < dense.length - 1; i++) {
+    const dx = dense[i + 1][0] - dense[i][0];
+    const dz = dense[i + 1][2] - dense[i][2];
+    const len = Math.hypot(dx, dz) || 1;
+    segNormals.push([-dz / len, dx / len]);
+  }
+
+  // Compute clamped miter offset per vertex (max miter length = 2.0 * halfW, i.e. <= 2.0 * width)
+  const leftEdge: [number, number, number][] = [];
+  const rightEdge: [number, number, number][] = [];
+  const maxMiter = halfW * 2.0;
+
+  for (let i = 0; i < dense.length; i++) {
+    let ox = 0;
+    let oz = 0;
+    if (i === 0) {
+      ox = segNormals[0][0] * halfW;
+      oz = segNormals[0][1] * halfW;
+    } else if (i === dense.length - 1) {
+      const last = segNormals[segNormals.length - 1];
+      ox = last[0] * halfW;
+      oz = last[1] * halfW;
+    } else {
+      const n0 = segNormals[i - 1];
+      const n1 = segNormals[i];
+      let mx = n0[0] + n1[0];
+      let mz = n0[1] + n1[1];
+      const mLen = Math.hypot(mx, mz);
+      if (mLen < 1e-4) {
+        ox = n0[0] * halfW;
+        oz = n0[1] * halfW;
+      } else {
+        mx /= mLen;
+        mz /= mLen;
+        const cosHalf = Math.max(0.25, mx * n0[0] + mz * n0[1]);
+        const dist = Math.min(maxMiter, halfW / cosHalf);
+        ox = mx * dist;
+        oz = mz * dist;
+      }
+    }
+    const p = dense[i];
+    leftEdge.push([p[0] + ox, p[1], p[2] + oz]);
+    rightEdge.push([p[0] - ox, p[1], p[2] - oz]);
+  }
+
+  let distAcc = 0;
+  for (let i = 0; i < dense.length - 1; i++) {
+    const segLen = Math.hypot(
+      dense[i + 1][0] - dense[i][0],
+      dense[i + 1][2] - dense[i][2]
+    );
+    if (segLen < 0.05) continue;
+    const uStart = distAcc / tileLen;
+    const uEnd = (distAcc + segLen) / tileLen;
+    const v0 = leftEdge[i];
+    const v1 = rightEdge[i];
+    const v2 = rightEdge[i + 1];
+    const v3 = leftEdge[i + 1];
+    // Outward upward (+Y) winding in Three.js XZ plane
+    pushTri(bucket, v0, v2, v1, 0, 1, 0, [0, uStart], [1, uEnd], [1, uStart]);
+    pushTri(bucket, v0, v3, v2, 0, 1, 0, [0, uStart], [0, uEnd], [1, uEnd]);
+    distAcc += segLen;
   }
 }
 
@@ -363,8 +416,8 @@ self.onmessage = async (e: MessageEvent<{ cx: number; cz: number; url: string }>
       pushTri(viaductBucket, [p0[0] + nx, yTop, p0[2] + nz], [p1[0] - nx, yTop, p1[2] - nz], [p1[0] + nx, yTop, p1[2] + nz], 0, 1, 0, [0, 0], [1, 1], [0, 1]);
       pushQuad(viaductBucket, [p0[0] + nx, yBot, p0[2] + nz], [p1[0] + nx, yBot, p1[2] + nz], [p1[0] + nx, yTop, p1[2] + nz], [p0[0] + nx, yTop, p0[2] + nz], -dz / len, 0, dx / len, 0, 0, 1, 1);
       pushQuad(viaductBucket, [p1[0] - nx, yBot, p1[2] - nz], [p0[0] - nx, yBot, p0[2] - nz], [p0[0] - nx, yTop, p0[2] - nz], [p1[0] - nx, yTop, p1[2] - nz], dz / len, 0, -dx / len, 0, 0, 1, 1);
-      // T-piers every 30m
-      const pierCount = Math.max(1, Math.floor(len / 30));
+      // T-piers every 28m (Algorithm 5)
+      const pierCount = Math.max(1, Math.floor(len / 28));
       for (let k = 0; k < pierCount; k++) {
         const t = (k + 0.5) / pierCount;
         const px = p0[0] + dx * t;

@@ -1,7 +1,10 @@
 import "./style.css";
-import * as THREE from "three";
+import * as THREE from "three/webgpu";
 import RAPIER from "@dimforge/rapier3d-compat";
-import { createHighResEngine, type TimeOfDay } from "./engine/RendererSetup";
+import {
+  createExactWebGPUEngine,
+  type TimeOfDay,
+} from "./engine/WebGPURendererSetup";
 import {
   createDelhiMaterialLibrary,
   buildDelhiStreetscape,
@@ -194,9 +197,11 @@ async function bootstrap() {
   const hintsEl = document.getElementById("hud-hints")!;
   const touchEl = document.getElementById("touch-controls")!;
   const perfEl = document.getElementById("hud-perf")!;
+  const perfBackendEl = document.getElementById("perf-backend")!;
   const perfFpsEl = document.getElementById("perf-fps")!;
   const perfDcEl = document.getElementById("perf-dc")!;
   const perfChunksEl = document.getElementById("perf-chunks")!;
+  const perfMemEl = document.getElementById("perf-mem")!;
   const speedEl = document.getElementById("hud-speed")!;
   const odoEl = document.getElementById("hud-odo")!;
   const compassEl = document.getElementById("hud-compass")!;
@@ -224,19 +229,15 @@ async function bootstrap() {
 
   await RAPIER.init();
   const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
-  const engine = createHighResEngine(root);
-  const mats = createDelhiMaterialLibrary(engine.renderer);
+  const engine = await createExactWebGPUEngine(root);
+  perfBackendEl.textContent = engine.backendLabel;
 
-  // Register CSM shader setup on all architectural & ground materials
-  const csmSetup = (m: THREE.Material) => engine.csm.setupMaterial(m);
-  mats.zones.forEach(csmSetup);
-  csmSetup(mats.roof);
-  csmSetup(mats.road);
-  csmSetup(mats.bridgeDeck);
-  csmSetup(mats.ground);
-  csmSetup(mats.park);
-  csmSetup(mats.cpStucco);
-  csmSetup(mats.concreteViaduct);
+  const mats = createDelhiMaterialLibrary(engine.renderer as unknown as {
+    getMaxAnisotropy?: () => number;
+    capabilities?: { getMaxAnisotropy?: () => number };
+  });
+  // CSMShadowNode applies automatically to all MeshStandardMaterial receivers/casters
+  const csmSetup = (_m: unknown) => {};
   engine.lampMaterials.push(mats.lampGlow);
 
   // Infinite-horizon player-following ground grid (fine 100m quads = zero depth precision drift!)
@@ -259,8 +260,6 @@ async function bootstrap() {
   const chunkColliders = new Map<string, RAPIER.Collider[]>();
   const streamer = new ChunkStreamer(
     engine.scene,
-    engine.renderer,
-    engine.csm,
     mats,
     (key, aabbs) => {
       const list: RAPIER.Collider[] = [];
@@ -343,7 +342,7 @@ async function bootstrap() {
 
   // Click anywhere during aerial flyover to swoop right down onto that street
   const raycaster = new THREE.Raycaster();
-  engine.renderer.domElement.addEventListener("pointerdown", (e) => {
+  engine.renderer.domElement.addEventListener("pointerdown", (e: PointerEvent) => {
     soundscape.unlock();
     if (bike.mode !== "AERIAL") return;
     if (e.button !== 0) return;
@@ -474,6 +473,7 @@ async function bootstrap() {
       drawCalls: engine.sceneStats.drawCalls,
       triangles: engine.sceneStats.triangles,
       memoryMB: mem ? Math.round(mem.usedJSHeapSize / 1048576) : 0,
+      backend: engine.backendLabel,
       mode: bike.mode,
       vehicle: bike.vehicleType,
       loadedChunks: streamer.getLoadedCount(),
@@ -481,6 +481,13 @@ async function bootstrap() {
       nearestLandmark: near.name,
     };
   };
+
+  // Pause animation cleanly on tab hide (prevents battery/GPU drain per v2 spec)
+  let tabHidden = document.hidden;
+  document.addEventListener("visibilitychange", () => {
+    tabHidden = document.hidden;
+    if (!tabHidden) prev = performance.now();
+  });
 
   // Fade loader smoothly once scene & shaders initialize
   requestAnimationFrame(() => {
@@ -490,6 +497,7 @@ async function bootstrap() {
   // Main 60 FPS Game Loop
   function animate(now: number) {
     requestAnimationFrame(animate);
+    if (tabHidden) return;
     const dt = Math.min(0.05, Math.max(0.001, (now - prev) / 1000));
     prev = now;
     fps = THREE.MathUtils.lerp(fps, 1 / dt, 0.1);
@@ -507,8 +515,8 @@ async function bootstrap() {
     streetscape.update(tSec);
     mats.updateWater(tSec);
     soundscape.update(dt, bike.getSpeed(), bike.vehicleType, bike.mode === "RIDING");
-    engine.csm.update();
-    engine.composer.render(dt);
+    engine.updateSunFollow(activePos);
+    engine.render();
 
     hudAccum += dt;
     if (hudAccum >= 0.08) {
@@ -526,9 +534,12 @@ async function bootstrap() {
         drawMinimap(minimapCanvas, bp.x, bp.z, bike.getHeading());
       }
       if (!perfEl.classList.contains("hidden")) {
+        const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
+        perfBackendEl.textContent = engine.backendLabel;
         perfFpsEl.textContent = `${Math.round(fps)} FPS`;
         perfDcEl.textContent = `${engine.sceneStats.drawCalls} DC`;
         perfChunksEl.textContent = `${streamer.getLoadedCount()} CH`;
+        perfMemEl.textContent = `${mem ? Math.round(mem.usedJSHeapSize / 1048576) : 0} MB`;
       }
     }
   }
